@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pl">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Test – Agent AI (Private)</title>
+<style>
+  :root { --bg:#0b1020; --fg:#eef; --panel:#11183a; --border:#2b3463; }
+  *{box-sizing:border-box}
+  body{font-family:system-ui;margin:0;background:var(--bg);color:var(--fg)}
+  .wrap{max-width:780px;margin:40px auto;padding:16px}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:16px}
+  form{display:flex;gap:8px;margin-top:12px}
+  input{flex:1;padding:12px;border-radius:10px;border:1px solid var(--border);background:#0f1540;color:var(--fg)}
+  button{padding:12px 14px;border-radius:10px;border:1px solid var(--border);background:#1b255a;color:var(--fg);cursor:pointer}
+  pre{white-space:pre-wrap;word-wrap:break-word}
+  .hint{opacity:.8;font-size:.9rem}
+</style>
+<div class="wrap">
+  <h1>Test – Agent AI (Private)</h1>
+  <div class="card">
+    <p>To jest testowa strona. Wiadomości są wysyłane do <code>/proxy/chat</code> (Twój backend na DO), który łączy się z prywatnym agentem przez <em>Agent Access Key</em>.</p>
+    <form id="f" autocomplete="off">
+      <input id="q" placeholder="Zadaj pytanie..." />
+      <button>Wyślij</button>
+    </form>
+    <p class="hint">Podpowiedź: zapytaj np. „Opowiedz krótko, co potrafisz?”.</p>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3>Odpowiedź</h3>
+    <pre id="out">—</pre>
+  </div>
+</div>
+<script>
+const out = document.getElementById('out');
+document.getElementById('f').addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const q = document.getElementById('q').value.trim(); if(!q) return;
+  out.textContent = '⏳ wysyłam...';
+  try{
+    const r = await fetch('/proxy/chat', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({q})
+    });
+    const data = await r.json();
+    if(!r.ok){ out.textContent = 'Błąd: ' + (data.error || r.status); return; }
+    out.textContent = data.answer || JSON.stringify(data,null,2);
+  }catch(err){
+    out.textContent = 'Błąd sieci: ' + err;
+  }
+});
+</script>
+</html>
